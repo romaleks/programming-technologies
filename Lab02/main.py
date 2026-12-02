@@ -3,12 +3,8 @@ from abc import ABC, abstractmethod
 
 # Базовый класс всех игровых объектов
 class GameObject(ABC):
-    _next_id = 1
-
-    def __init__(self, name: str, x: int, y: int):
-        self._id = GameObject._next_id
-        GameObject._next_id += 1
-
+    def __init__(self, name: str, x: int, y: int, id: int):
+        self._id = id
         self._name = name
         self._x = x
         self._y = y
@@ -47,9 +43,10 @@ class Unit(GameObject):
         name: str,
         x: int,
         y: int,
-        hp: float
+        hp: float,
+        id: int
     ):
-        super().__init__(name, x, y)
+        super().__init__(name, x, y, id)
 
         if hp <= 0:
             raise ValueError("Здоровье должно быть больше нуля")
@@ -76,9 +73,10 @@ class Building(GameObject):
         name: str,
         x: int,
         y: int,
+        id: int,
         built: bool = False
     ):
-        super().__init__(name, x, y)
+        super().__init__(name, x, y, id)
         self._built = built
 
     def isBuilt(self) -> bool:
@@ -87,8 +85,8 @@ class Building(GameObject):
 
 # Лучник: юнит, который атакует и перемещается
 class Archer(Unit, Attacker, Moveable):
-    def __init__(self, name: str, x: int, y: int):
-        super().__init__(name, x, y, hp=100)
+    def __init__(self, name: str, x: int, y: int, id: int):
+        super().__init__(name, x, y, hp=100, id=id)
         self._damage = 25.0
 
     def attack(self, unit: Unit) -> None:
@@ -110,8 +108,8 @@ class Archer(Unit, Attacker, Moveable):
 
 # Крепость: постройка, которая атакует
 class Fort(Building, Attacker):
-    def __init__(self, name: str, x: int, y: int):
-        super().__init__(name, x, y, built=True)
+    def __init__(self, name: str, x: int, y: int, id: int):
+        super().__init__(name, x, y, id=id, built=True)
         self._damage = 50.0
 
     def attack(self, unit: Unit) -> None:
@@ -126,8 +124,8 @@ class Fort(Building, Attacker):
 
 # Дом на колёсах: постройка, которая перемещается
 class MobileHouse(Building, Moveable):
-    def __init__(self, name: str, x: int, y: int):
-        super().__init__(name, x, y, built=True)
+    def __init__(self, name: str, x: int, y: int, id: int):
+        super().__init__(name, x, y, id=id, built=True)
 
     def move(self, x: int, y: int) -> None:
         if not self.isBuilt():
@@ -139,9 +137,9 @@ class MobileHouse(Building, Moveable):
 
 # Проверка работы классов
 if __name__ == "__main__":
-    archer = Archer("Лучник", 2, 3)
-    fort = Fort("Крепость", 5, 5)
-    house = MobileHouse("Дом на колёсах", 1, 1)
+    archer = Archer("Лучник", 2, 3, id=1)
+    fort = Fort("Крепость", 5, 5, id=2)
+    house = MobileHouse("Дом на колёсах", 1, 1, id=3)
 
     print("Имя лучника:", archer.getName())
     print("ID лучника:", archer.getId())
